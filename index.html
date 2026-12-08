@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Step Inside Mesa · Real WeWork Bengaluru 360° VR Tour</title>
+  <meta name="description" content="Start outside WeWork Salarpuria Symbiosis in Bengaluru, take the elevator up to Mesa's floor, meet 18-year-old student founders, and attend a live session with Shantanu Deshpande." />
+  <meta property="og:title" content="Step Inside Mesa · Real WeWork Bengaluru 360° VR Tour" />
+  <meta property="og:description" content="Take the elevator up WeWork Bengaluru to Mesa's floor, interact with your peers, and sit in on Shantanu Deshpande's live founder session." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://ayush9205nitrr.github.io/mesa-real-vr/panos/real_exterior_4k.webp" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <!-- Zero-Lag Tiled 360° WebVR Viewer -->
+    <div id="vr-viewer" class="vr-viewer"></div>
+
+    <!-- Top Solid-Alpha HUD (Zero backdrop-filter lag!) -->
+    <div class="hud-top">
+      <div class="hud-left-group">
+        <div class="explored-pill">
+          <span id="progress-count" class="explored-badge">0/5</span>
+          <span class="explored-label">EXPLORED</span>
+        </div>
+        <button id="avatar-hud-btn" class="hud-avatar-pill" type="button" title="Switch your avatar"></button>
+      </div>
+      <div class="hud-right-group">
+        <button id="gyro-btn" class="hud-gyro-pill" type="button" title="Toggle phone tilt VR">360°</button>
+        <button id="admissions-pill" class="hud-cta-pill" type="button">BE PART OF THIS COHORT →</button>
+      </div>
+    </div>
+
+    <!-- Subtle Drag Hint -->
+    <div id="vr-hint" class="vr-hint">Drag to look 360° · Tap any glowing dot to explore</div>
+
+    <!-- Bottom Guided 5-Stop Dock -->
+    <div id="tour-dock" class="tour-dock" role="navigation" aria-label="Campus tour stops">
+      <button class="dock-btn active" data-stop="wework_building" type="button">WeWork</button>
+      <button class="dock-btn" data-stop="founders" type="button">Mesa Floor ↑</button>
+      <button class="dock-btn" data-stop="builders" type="button">Peers</button>
+      <button class="dock-btn" data-stop="shantanu" type="button">Shantanu Live</button>
+      <button class="dock-btn" data-stop="four_years" type="button">4 Years</button>
+    </div>
+
+    <!-- Elevator Going Up Overlay (Zero backdrop-filter) -->
+    <div id="elevator-overlay" class="elevator-overlay hidden" aria-live="polite">
+      <div class="elevator-panel">
+        <div class="elevator-brand">WEWORK SALARPURIA SYMBIOSIS · LIFT</div>
+        <div class="elevator-display">
+          <span class="elevator-arrow">▲</span>
+          <span id="elevator-floor" class="elevator-floor">G</span>
+        </div>
+        <div id="elevator-status" class="elevator-status">Going up to Mesa's Floor...</div>
+      </div>
+    </div>
+
+    <!-- Google Sign-In & Switchable Avatar Gate -->
+    <div id="onboarding-overlay" class="onboarding-overlay hidden"></div>
+
+    <!-- Bottom Sheet Card (max 78vh per F6) -->
+    <div id="sheet-backdrop" class="sheet-backdrop hidden"></div>
+    <div id="bottom-sheet" class="bottom-sheet hidden-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div id="sheet-content" class="sheet-content"></div>
+      <div class="sheet-footer">
+        <button id="sheet-close-btn" class="sheet-close-btn" type="button">Back to 360° Campus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Automatic Scroll Fallback Shell (F8) -->
+  <div id="fallback-shell" class="fallback-shell hidden"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

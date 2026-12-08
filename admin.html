@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mesa 3D · Admissions Caller Priority Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .actions { display: flex; gap: 8px; }
+    button {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: #f59e0b; color: #0f172a; border: none; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { background: #1e293b; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
+    .stat-num { font-size: 26px; font-weight: 800; color: #fbbf24; }
+    .stat-lbl { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .table-wrap { overflow-x: auto; background: #111827; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; background: #1e293b; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-top { background: rgba(16,185,129,0.2); color: #34d399; }
+    .pill-std { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+    .empty { padding: 36px; text-align: center; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Mesa 3D · Admissions Caller Priority Dashboard</h1>
+        <div class="sub">Live lead intent scores from <code>POST /api/intent</code> (Score ≥ 5 = Top of Call List, above lead category)</div>
+      </div>
+      <div class="actions">
+        <button id="refresh-btn" type="button">Refresh</button>
+        <button id="csv-btn" class="primary" type="button">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div id="st-total" class="stat-num">0</div><div class="stat-lbl">Total Leads Tracked</div></div>
+      <div class="stat"><div id="st-top" class="stat-num">0</div><div class="stat-lbl">Top of Call List (Score ≥ 5)</div></div>
+      <div class="stat"><div id="st-cta" class="stat-num">0</div><div class="stat-lbl">Clicked Book Info Session</div></div>
+      <div class="stat"><div id="st-track" class="stat-num">0</div><div class="stat-lbl">Picked Year-1 Build Track</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Lead ID</th>
+            <th>Priority</th>
+            <th>Score</th>
+            <th>Picked Track</th>
+            <th>City (Geo)</th>
+            <th>Device</th>
+            <th>Caller Opening Hook</th>
+            <th>Last Seen</th>
+          </tr>
+        </thead>
+        <tbody id="lead-rows">
+          <tr><td colspan="8" class="empty">Loading intent events…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let currentLeads = [];
+
+    async function loadLeads() {
+      const tbody = document.getElementById('lead-rows');
+      try {
+        const res = await fetch('/api/leads');
+        const data = await res.json();
+        currentLeads = data.leads || [];
+        document.getElementById('st-total').textContent = data.total_leads || 0;
+        document.getElementById('st-top').textContent = data.top_priority_count || 0;
+        document.getElementById('st-cta').textContent = currentLeads.filter(l => l.cta_clicked).length;
+        document.getElementById('st-track').textContent = currentLeads.filter(l => l.chosen_track).length;
+
+        if (!currentLeads.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="empty">No lead sessions recorded yet. Open <code>/?lead=SQL-2027-TEST</code> to generate your first scored session.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = currentLeads.map(l => `
+          <tr>
+            <td><strong>${l.lead_id}</strong></td>
+            <td><span class="pill ${l.call_priority === 'TOP_OF_LIST' ? 'pill-top' : 'pill-std'}">${l.call_priority}</span></td>
+            <td><strong>${l.score}</strong></td>
+            <td>${l.chosen_track_label || '—'}</td>
+            <td>${l.geo_city ? `${l.geo_city}${l.geo_region ? ', ' + l.geo_region : ''}` : '—'}</td>
+            <td>${l.device}${l.fell_back ? ' (scroll)' : ''}</td>
+            <td>${l.caller_hook}</td>
+            <td>${l.last_seen ? new Date(l.last_seen).toLocaleString() : '—'}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">Could not load /api/leads. Deploy on Netlify or run <code>netlify dev</code>.</td></tr>';
+      }
+    }
+
+    document.getElementById('refresh-btn').addEventListener('click', loadLeads);
+    document.getElementById('csv-btn').addEventListener('click', () => {
+      const headers = ['lead_id','call_priority','score','chosen_track','geo_city','device','fell_back','cta_clicked','shared','seconds_in_scene','caller_hook','last_seen'];
+      const rows = [headers.join(',')].concat(
+        currentLeads.map(l => headers.map(h => JSON.stringify(l[h] ?? '')).join(','))
+      );
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `mesa-3d-intent-leads-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    });
+
+    loadLeads();
+  </script>
+</body>
+</html>
