@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mesa 360° Builder Quest · Find 5 Clues Inside Bengaluru’s Builder Floor</title>
+  <meta name="description" content="Step straight into Mesa Bengaluru’s 360° VR floor — find 5 interactive builder clues, unlock your Mesa Builder Pass (Class of 2030), and join the 200-student cohort." />
+  <meta property="og:title" content="Mesa 360° Builder Quest · Find 5 Clues Inside Bengaluru’s Builder Floor" />
+  <meta property="og:description" content="Explore Mesa in 360° VR, collect 5 builder stamps, and unlock your Class of 2030 Builder Pass." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://ayush9205nitrr.github.io/mesa-real-vr/panos/pano_main_2k.webp" />
+  <link rel="preload" as="image" href="./panos/pano_main_2k.webp" fetchpriority="high" />
+  <script type="module" crossorigin src="./assets/main-COllWvUz.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/psv-DQatMpSq.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-DFFS_7kB.css">
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <!-- Unobstructed 60 FPS 4K Pixar 360° WebVR Viewer -->
+    <div id="vr-viewer" class="vr-viewer"></div>
+
+    <!-- 2-Second Ghost Flash (Clue 5: Regular College vs Age 21 Launchpad) -->
+    <div id="ghost-flash" class="ghost-flash hidden" aria-live="polite"></div>
+
+    <!-- Top Mission Compass + On-Demand Floating Micro-Card / Builder Pass -->
+    <div id="quest-shell" class="quest-shell"></div>
+
+    <!-- Bottom Sheet for 5-Step Cohort Ladder -->
+    <div id="sheet-backdrop" class="sheet-backdrop hidden"></div>
+    <div id="bottom-sheet" class="bottom-sheet hidden-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div id="sheet-content" class="sheet-content"></div>
+      <div class="sheet-footer">
+        <button id="sheet-close-btn" class="sheet-close-btn" type="button">Back to 360° Quest</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Automatic Scroll Fallback Shell -->
+  <div id="fallback-shell" class="fallback-shell hidden"></div>
+
+</body>
+</html>
